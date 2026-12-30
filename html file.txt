@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telangana SCERT StudyMate</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5ff;
+  color: #172554;
+}
+
+header {
+  background: #1746a2;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  margin: 15px 0;
+  box-shadow: 0 3px 12px #0001;
+}
+
+select, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccd5e5;
+  font-size: 16px;
+}
+
+button {
+  background: #1746a2;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0c327c;
+}
+
+.subject {
+  background: #e8efff;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.subject:hover {
+  background: #d4e1ff;
+}
+
+#question {
+  min-height: 100px;
+}
+
+.option {
+  background: #e8efff;
+  color: #172554;
+  margin: 8px 0;
+  text-align: left;
+}
+
+#result {
+  font-weight: bold;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📚 Telangana SCERT StudyMate</h1>
+  <p>Learn • Practice • Improve</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h2>Welcome Student!</h2>
+  <label>Select your class:</label>
+  <select id="classSelect" onchange="showSubjects()">
+    <option value="6">Class 6</option>
+    <option value="7">Class 7</option>
+    <option value="8">Class 8</option>
+    <option value="9">Class 9</option>
+    <option value="10">Class 10</option>
+  </select>
+</div>
+
+<div class="card">
+  <h2>📖 Subjects</h2>
+  <div id="subjects"></div>
+</div>
+
+<div class="card">
+  <h2>✍️ Homework Help</h2>
+  <textarea id="question"
+    placeholder="Type your homework question here..."></textarea>
+  <button onclick="homeworkHelp()">Get Guidance</button>
+  <p id="homeworkAnswer"></p>
+</div>
+
+<div class="card">
+  <h2>📝 Practice Quiz</h2>
+  <p id="quizQuestion"></p>
+  <div id="quizOptions"></div>
+  <p id="result"></p>
+  <button onclick="nextQuestion()">Next Question</button>
+</div>
+
+</div>
+
+<script>
+
+const subjects = [
+  "Mathematics",
+  "General Science",
+  "Physical Science",
+  "Biological Science",
+  "Social Studies",
+  "English",
+  "Telugu",
+  "Hindi"
+];
+
+function showSubjects() {
+  const area = document.getElementById("subjects");
+  area.innerHTML = "";
+
+  subjects.forEach(subject => {
+    const item = document.createElement("div");
+    item.className = "subject";
+    item.textContent = "📘 " + subject;
+    item.onclick = () => openSubject(subject);
+    area.appendChild(item);
+  });
+}
+
+function openSubject(subject) {
+  alert(
+    subject + "\nClass: " +
+    document.getElementById("classSelect").value +
+    "\nChapter content can be added here."
+  );
+}
+
+function homeworkHelp() {
+  const question = document.getElementById("question").value.trim();
+
+  if (!question) {
+    alert("Please enter your homework question.");
+    return;
+  }
+
+  document.getElementById("homeworkAnswer").textContent =
+    "Your question: " + question +
+    "\n\nThis is a demo. Connect an AI service to receive real answers.";
+}
+
+const quiz = [
+  {
+    question: "What is 12 × 5?",
+    options: ["50", "60", "70", "80"],
+    answer: 1
+  },
+  {
+    question: "Which planet is known as the Red Planet?",
+    options: ["Earth", "Venus", "Mars", "Jupiter"],
+    answer: 2
+  },
+  {
+    question: "What is the chemical formula of water?",
+    options: ["CO2", "H2O", "O2", "NaCl"],
+    answer: 1
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+  answered = false;
+
+  const q = quiz[current];
+
+  document.getElementById("quizQuestion").textContent =
+    q.question;
+
+  document.getElementById("result").textContent = "";
+
+  const area = document.getElementById("quizOptions");
+  area.innerHTML = "";
+
+  q.options.forEach((option, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = option;
+    btn.onclick = () => checkAnswer(index);
+    area.appendChild(btn);
+  });
+}
+
+function checkAnswer(index) {
+  if (answered) return;
+
+  answered = true;
+
+  if (index === quiz[current].answer) {
+    score++;
+    document.getElementById("result").textContent =
+      "✅ Correct answer!";
+  } else {
+    document.getElementById("result").textContent =
+      "❌ Incorrect. Correct answer: " +
+      quiz[current].options[quiz[current].answer];
+  }
+}
+
+function nextQuestion() {
+  if (!answered) {
+    alert("Please answer this question first.");
+    return;
+  }
+
+  current++;
+
+  if (current >= quiz.length) {
+    alert("Quiz completed! Your score: " +
+      score + " / " + quiz.length);
+
+    current = 0;
+    score = 0;
+  }
+
+  loadQuestion();
+}
+
+showSubjects();
+loadQuestion();
+
+</script>
+
+</body>
+</html>
